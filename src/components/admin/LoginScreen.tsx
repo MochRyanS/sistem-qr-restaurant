@@ -46,7 +46,7 @@ export function LoginScreen({ onSuccess }: { onSuccess: () => void }) {
                             <Label htmlFor="username">Username</Label>
                             <div className="relative">
                                 <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                                <Input id="username" placeholder="admin" value={username} onChange={(e) => setUsername(e.target.value)} className="pl-9" autoComplete="off" required />
+                                <Input id="username" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} className="pl-9" autoComplete="off" required />
                             </div>
                         </div>
                         <div className="space-y-1.5">
@@ -60,9 +60,6 @@ export function LoginScreen({ onSuccess }: { onSuccess: () => void }) {
                             {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Lock className="mr-2 h-4 w-4" />}
                             Login Admin
                         </Button>
-                        <div className="rounded-lg bg-muted/50 p-2 text-center text-[10px] text-muted-foreground">
-                            Default: <strong>admin</strong> / <strong>admin123</strong>
-                        </div>
                     </form>
                 </CardContent>
             </Card>
