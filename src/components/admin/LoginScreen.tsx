@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Factory, Loader2, Lock, User } from "lucide-react";
+import { Loader2, Lock, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,8 +32,8 @@ export function LoginScreen({ onSuccess }: { onSuccess: () => void }) {
         <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-4 dark:bg-zinc-950">
             <Card className="w-full max-w-sm">
                 <CardHeader className="space-y-3 text-center">
-                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-zinc-900 text-amber-400">
-                        <Factory className="h-7 w-7" />
+                    <div className="mx-auto h-20 w-20 overflow-hidden rounded-xl">
+                        <img src="/logo.png" alt="Logo" className="h-full w-full object-contain" />
                     </div>
                     <div>
                         <CardTitle className="text-lg">Manajemen Aset Mesin</CardTitle>

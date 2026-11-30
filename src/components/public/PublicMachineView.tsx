@@ -71,7 +71,6 @@ export function PublicMachineView({ machineId, onBack }: PublicMachineViewProps)
         <div className="flex min-h-screen flex-col bg-zinc-50 dark:bg-zinc-950">
             <PublicHeader onBack={onBack} />
             <main className="mx-auto w-full max-w-md flex-1 space-y-4 px-4 py-4">
-                {/* Kartu identitas mesin */}
                 <Card className="overflow-hidden">
                     <div className="relative aspect-video w-full bg-muted">
                         {machine.imageUrl ? (
@@ -101,7 +100,6 @@ export function PublicMachineView({ machineId, onBack }: PublicMachineViewProps)
                     </CardContent>
                 </Card>
 
-                {/* Deskripsi mesin */}
                 {machine.description && (
                     <Card>
                         <CardContent className="p-4">
@@ -114,56 +112,37 @@ export function PublicMachineView({ machineId, onBack }: PublicMachineViewProps)
                     </Card>
                 )}
 
-                {/* Preventive Maintenance */}
                 <Card>
                     <CardContent className="p-4">
                         <div className="mb-2 flex items-center gap-2">
                             <ClipboardCheck className="h-4 w-4 text-amber-500" />
                             <h2 className="text-sm font-semibold">Preventive Maintenance</h2>
                         </div>
-                        <div className={`flex items-center gap-3 rounded-lg p-3 ${machine.preventiveDone ? "bg-emerald-50 dark:bg-emerald-950/30" : "bg-amber-50 dark:bg-amber-950/30"
-                            }`}>
-                            {machine.preventiveDone ? (
-                                <ShieldCheck className="h-8 w-8 shrink-0 text-emerald-500" />
-                            ) : (
-                                <ShieldX className="h-8 w-8 shrink-0 text-amber-500" />
-                            )}
+                        <div className={`flex items-center gap-3 rounded-lg p-3 ${machine.preventiveDone ? "bg-emerald-50 dark:bg-emerald-950/30" : "bg-amber-50 dark:bg-amber-950/30"}`}>
+                            {machine.preventiveDone ? <ShieldCheck className="h-8 w-8 flex-shrink-0 text-emerald-500" /> : <ShieldX className="h-8 w-8 flex-shrink-0 text-amber-500" />}
                             <div>
                                 <p className="text-sm font-bold">{machine.preventiveDone ? "Sudah Preventive" : "Belum Preventive"}</p>
-                                <p className="text-xs text-muted-foreground">
-                                    {machine.preventiveDone ? "Maintenance preventive telah dilakukan" : "Maintenance preventive belum dilakukan"}
-                                </p>
+                                <p className="text-xs text-muted-foreground">{machine.preventiveDone ? "Maintenance preventive telah dilakukan" : "Maintenance preventive belum dilakukan"}</p>
                             </div>
                         </div>
-
-                        {/* Detail preventive */}
                         {machine.preventiveDone && (
                             <div className="mt-3 space-y-2 rounded-lg border p-3">
                                 {machine.preventiveTechnician && (
                                     <div className="flex items-start gap-2">
-                                        <User className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                                        <div>
-                                            <p className="text-[10px] font-medium uppercase text-muted-foreground">Teknisi</p>
-                                            <p className="text-sm font-medium">{machine.preventiveTechnician}</p>
-                                        </div>
+                                        <User className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
+                                        <div><p className="text-[10px] font-medium uppercase text-muted-foreground">Teknisi</p><p className="text-sm font-medium">{machine.preventiveTechnician}</p></div>
                                     </div>
                                 )}
                                 {machine.preventiveDate && (
                                     <div className="flex items-start gap-2">
-                                        <Calendar className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                                        <div>
-                                            <p className="text-[10px] font-medium uppercase text-muted-foreground">Tanggal</p>
-                                            <p className="text-sm font-medium">{formatDateID(machine.preventiveDate)}</p>
-                                        </div>
+                                        <Calendar className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
+                                        <div><p className="text-[10px] font-medium uppercase text-muted-foreground">Tanggal</p><p className="text-sm font-medium">{formatDateID(machine.preventiveDate)}</p></div>
                                     </div>
                                 )}
                                 {machine.preventiveNotes && (
                                     <div className="flex items-start gap-2">
-                                        <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                                        <div className="min-w-0 flex-1">
-                                            <p className="text-[10px] font-medium uppercase text-muted-foreground">Catatan</p>
-                                            <p className="text-sm leading-relaxed">{machine.preventiveNotes}</p>
-                                        </div>
+                                        <FileText className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
+                                        <div className="min-w-0 flex-1"><p className="text-[10px] font-medium uppercase text-muted-foreground">Catatan</p><p className="text-sm leading-relaxed">{machine.preventiveNotes}</p></div>
                                     </div>
                                 )}
                             </div>
@@ -184,8 +163,8 @@ function PublicHeader({ onBack }: { onBack: () => void }) {
                     <ArrowLeft className="h-4 w-4" />
                 </Button>
                 <div className="flex items-center gap-2">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-900 text-amber-400">
-                        <ClipboardCheck className="h-4 w-4" />
+                    <div className="h-7 w-7 overflow-hidden rounded-md">
+                        <img src="/logo.png" alt="Logo" className="h-full w-full object-contain" />
                     </div>
                     <div>
                         <p className="text-sm font-semibold leading-tight">Info Mesin</p>

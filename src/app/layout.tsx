@@ -16,10 +16,10 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
     title: "Sistem Manajemen Aset & Inspeksi Mesin | Dynamic QR Code",
     description: "Kelola data mesin, cetak QR Code dinamis, dan catat laporan inspeksi mingguan secara digital. Saat data mesin di-update, info hasil scan QR otomatis berubah.",
-    keywords: ["manajemen aset", "inspeksi mesin", "QR Code", "maintenance", "asset management", " industri"],
+    keywords: ["manajemen aset", "inspeksi mesin", "QR Code", "maintenance", "asset management"],
     authors: [{ name: "Asset Management System" }],
     icons: {
-        icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
+        icon: "/logo.png",
     },
 };
 

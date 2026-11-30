@@ -2,307 +2,186 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
-    Plus,
-    Loader2,
-    Wrench,
-    CheckCircle2,
-    AlertTriangle,
-    Factory,
-    QrCode as QrIcon,
-    LogOut,
-    ShieldCheck,
-    ShieldX,
+    ArrowLeft, MapPin, Loader2, ImageOff, AlertCircle,
+    ShieldCheck, ShieldX, FileText, ClipboardCheck, User, Calendar,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { MachineList } from "@/components/admin/MachineList";
-import { logout } from "@/lib/auth";
-import { MachineFormModal } from "@/components/admin/MachineFormModal";
-import { QRPrintDialog } from "@/components/admin/QRPrintDialog";
-import { ChecklistManager } from "@/components/admin/ChecklistManager";
-import { PreventiveLogDialog } from "@/components/admin/PreventiveLogDialog";
-import { useToast } from "@/hooks/use-toast";
-import {
-    fetchMachines,
-    deleteMachine,
-} from "@/lib/api-client";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { fetchMachine } from "@/lib/api-client";
+import { formatDateID } from "@/lib/serialize";
 import type { Machine } from "@/lib/types";
 
-export function AdminDashboard() {
-    const { toast } = useToast();
-    const [machines, setMachines] = useState<Machine[]>([]);
-    const [loading, setLoading] = useState(true);
+interface PublicMachineViewProps {
+    machineId: string;
+    onBack: () => void;
+}
 
-    // State modal
-    const [formOpen, setFormOpen] = useState(false);
-    const [editingMachine, setEditingMachine] = useState<Machine | null>(null);
-    const [qrMachine, setQrMachine] = useState<Machine | null>(null);
-    const [qrOpen, setQrOpen] = useState(false);
-    const [preventiveMachine, setPreventiveMachine] = useState<Machine | null>(null);
-    const [preventiveOpen, setPreventiveOpen] = useState(false);
+export function PublicMachineView({ machineId, onBack }: PublicMachineViewProps) {
+    const [machine, setMachine] = useState<Machine | null>(null);
+    const [loadingMachine, setLoadingMachine] = useState(true);
+    const [error, setError] = useState<string | null>(null);
 
-    const loadMachines = useCallback(async () => {
-        setLoading(true);
+    const loadMachine = useCallback(async () => {
+        setLoadingMachine(true);
+        setError(null);
         try {
-            const data = await fetchMachines();
-            setMachines(data);
+            const data = await fetchMachine(machineId);
+            setMachine(data);
         } catch (err) {
-            toast({
-                title: "Gagal memuat data",
-                description:
-                    err instanceof Error ? err.message : "Terjadi kesalahan tak terduga.",
-                variant: "destructive",
-            });
+            setError(err instanceof Error ? err.message : "Mesin tidak dapat dimuat.");
         } finally {
-            setLoading(false);
+            setLoadingMachine(false);
         }
-    }, [toast]);
+    }, [machineId]);
 
-    useEffect(() => {
-        void loadMachines();
-    }, [loadMachines]);
+    useEffect(() => { void loadMachine(); }, [loadMachine]);
 
-    const handleAdd = () => {
-        setEditingMachine(null);
-        setFormOpen(true);
-    };
+    if (loadingMachine) {
+        return (
+            <div className="flex min-h-screen flex-col bg-zinc-50 dark:bg-zinc-950">
+                <PublicHeader onBack={onBack} />
+                <div className="flex flex-1 items-center justify-center">
+                    <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
+                </div>
+            </div>
+        );
+    }
 
-    const handleEdit = (machine: Machine) => {
-        setEditingMachine(machine);
-        setFormOpen(true);
-    };
-
-    const handleGenerateQR = (machine: Machine) => {
-        setQrMachine(machine);
-        setQrOpen(true);
-    };
-
-    const handlePreventiveLog = (machine: Machine) => {
-        setPreventiveMachine(machine);
-        setPreventiveOpen(true);
-    };
-
-    const handleSaved = (machine: Machine) => {
-        setMachines((prev) => {
-            const idx = prev.findIndex((m) => m.id === machine.id);
-            if (idx >= 0) {
-                const next = [...prev];
-                next[idx] = machine;
-                return next;
-            }
-            return [machine, ...prev];
-        });
-    };
-
-    const handleDelete = async (machine: Machine) => {
-        try {
-            await deleteMachine(machine.id);
-            setMachines((prev) => prev.filter((m) => m.id !== machine.id));
-            toast({
-                title: "Mesin dihapus",
-                description: `${machine.name} (${machine.code}) telah dihapus dari sistem.`,
-            });
-        } catch (err) {
-            toast({
-                title: "Gagal menghapus",
-                description:
-                    err instanceof Error ? err.message : "Terjadi kesalahan tak terduga.",
-                variant: "destructive",
-            });
-        }
-    };
-
-    // Statistik ringkas
-    const stats = {
-        total: machines.length,
-        normal: machines.filter((m) => m.status === "Normal").length,
-        perbaikan: machines.filter((m) => m.status === "Perbaikan").length,
-        rusak: machines.filter((m) => m.status === "Rusak").length,
-        preventiveDone: machines.filter((m) => m.preventiveDone).length,
-        preventiveNot: machines.filter((m) => !m.preventiveDone).length,
-    };
-
-    const handleLogout = () => {
-        logout();
-        window.location.reload();
-    };
+    if (error || !machine) {
+        return (
+            <div className="flex min-h-screen flex-col bg-zinc-50 dark:bg-zinc-950">
+                <PublicHeader onBack={onBack} />
+                <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
+                    <AlertCircle className="h-12 w-12 text-red-400" />
+                    <div>
+                        <p className="text-base font-semibold">Mesin tidak ditemukan</p>
+                        <p className="mt-1 text-sm text-muted-foreground">{error ?? "QR Code mungkin tidak valid atau mesin sudah dihapus."}</p>
+                    </div>
+                    <Button variant="outline" onClick={onBack}>
+                        <ArrowLeft className="mr-2 h-4 w-4" />Kembali ke Dashboard
+                    </Button>
+                </div>
+                <PublicFooter />
+            </div>
+        );
+    }
 
     return (
         <div className="flex min-h-screen flex-col bg-zinc-50 dark:bg-zinc-950">
-            {/* Header */}
-            <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/80 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/80">
-                <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-                    <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-zinc-900 text-amber-400">
-                            <Factory className="h-5 w-5" />
+            <PublicHeader onBack={onBack} />
+            <main className="mx-auto w-full max-w-md flex-1 space-y-4 px-4 py-4">
+                <Card className="overflow-hidden">
+                    <div className="relative aspect-video w-full bg-muted">
+                        {machine.imageUrl ? (
+                            <img src={machine.imageUrl} alt={machine.name} className="h-full w-full object-cover"
+                                onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+                        ) : (
+                            <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-muted-foreground">
+                                <ImageOff className="h-8 w-8" />
+                                <span className="text-xs">Foto tidak tersedia</span>
+                            </div>
+                        )}
+                        <div className="absolute right-2 top-2">
+                            <StatusBadge status={machine.status} className="shadow-sm" />
+                        </div>
+                    </div>
+                    <CardContent className="space-y-3 p-4">
+                        <div>
+                            <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Kode Aset</p>
+                            <p className="font-mono text-sm font-bold text-amber-600">{machine.code}</p>
                         </div>
                         <div>
-                            <h1 className="text-base font-bold leading-tight text-zinc-900 dark:text-zinc-50 sm:text-lg">
-                                Manajemen Aset Mesin
-                            </h1>
-                            <p className="text-xs text-muted-foreground">
-                                Sistem Inspeksi Berbasis Dynamic QR Code
-                            </p>
+                            <h1 className="text-lg font-bold leading-tight text-zinc-900 dark:text-zinc-50">{machine.name}</h1>
                         </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Button onClick={handleAdd} size="sm" className="shrink-0">
-                            <Plus className="mr-1 h-4 w-4" />
-                            <span className="hidden sm:inline">Tambah Mesin Baru</span>
-                            <span className="sm:hidden">Tambah</span>
-                        </Button>
-                        <Button onClick={handleLogout} variant="outline" size="sm" className="shrink-0">
-                            <LogOut className="mr-1 h-4 w-4" />
-                            <span className="hidden sm:inline">Keluar</span>
-                        </Button>
-                    </div>
-                </div>
-            </header>
+                        <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                            <MapPin className="h-4 w-4 text-amber-500" />{machine.location}
+                        </div>
+                    </CardContent>
+                </Card>
 
-            <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
-                {/* Statistik */}
-                <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                    <StatCard
-                        label="Total Mesin"
-                        value={stats.total}
-                        icon={<Factory className="h-4 w-4" />}
-                        tone="zinc"
-                    />
-                    <StatCard
-                        label="Normal"
-                        value={stats.normal}
-                        icon={<CheckCircle2 className="h-4 w-4" />}
-                        tone="emerald"
-                    />
-                    <StatCard
-                        label="Perbaikan"
-                        value={stats.perbaikan}
-                        icon={<Wrench className="h-4 w-4" />}
-                        tone="amber"
-                    />
-                    <StatCard
-                        label="Rusak"
-                        value={stats.rusak}
-                        icon={<AlertTriangle className="h-4 w-4" />}
-                        tone="red"
-                    />
-                    <StatCard
-                        label="Sudah Preventive"
-                        value={stats.preventiveDone}
-                        icon={<ShieldCheck className="h-4 w-4" />}
-                        tone="emerald"
-                    />
-                    <StatCard
-                        label="Belum Preventive"
-                        value={stats.preventiveNot}
-                        icon={<ShieldX className="h-4 w-4" />}
-                        tone="amber"
-                    />
-                </div>
+                {machine.description && (
+                    <Card>
+                        <CardContent className="p-4">
+                            <div className="mb-2 flex items-center gap-2">
+                                <FileText className="h-4 w-4 text-amber-500" />
+                                <h2 className="text-sm font-semibold">Deskripsi Mesin</h2>
+                            </div>
+                            <p className="text-sm leading-relaxed text-foreground">{machine.description}</p>
+                        </CardContent>
+                    </Card>
+                )}
 
-                {/* Info Dynamic QR */}
-                <div className="mb-4 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900/40 dark:bg-amber-950/20">
-                    <QrIcon className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-600" />
-                    <p className="text-xs leading-relaxed text-amber-800 dark:text-amber-300">
-                        <strong>Cara kerja Dynamic QR:</strong> Setiap mesin memiliki QR
-                        Code yang men-encode tautan ke halaman detailnya. Saat data mesin
-                        di-edit di dashboard ini, informasi yang muncul saat QR di-scan
-                        akan otomatis diperbarui — tanpa perlu mencetak ulang QR.
-                    </p>
-                </div>
-
-                {/* Manajemen item checklist */}
-                <div className="mb-6 rounded-xl border bg-white p-4 shadow-sm dark:bg-zinc-900 sm:p-5">
-                    <ChecklistManager />
-                </div>
-
-                {/* Daftar mesin */}
-                <div className="rounded-xl border bg-white p-4 shadow-sm dark:bg-zinc-900 sm:p-5">
-                    <div className="mb-4 flex items-center justify-between">
-                        <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50 sm:text-base">
-                            Daftar Mesin Terdaftar
-                        </h2>
-                    </div>
-                    <MachineList
-                        machines={machines}
-                        loading={loading}
-                        onEdit={handleEdit}
-                        onDelete={handleDelete}
-                        onGenerateQR={handleGenerateQR}
-                        onPreventiveLog={handlePreventiveLog}
-                    />
-                </div>
+                <Card>
+                    <CardContent className="p-4">
+                        <div className="mb-2 flex items-center gap-2">
+                            <ClipboardCheck className="h-4 w-4 text-amber-500" />
+                            <h2 className="text-sm font-semibold">Preventive Maintenance</h2>
+                        </div>
+                        <div className={`flex items-center gap-3 rounded-lg p-3 ${machine.preventiveDone ? "bg-emerald-50 dark:bg-emerald-950/30" : "bg-amber-50 dark:bg-amber-950/30"}`}>
+                            {machine.preventiveDone ? <ShieldCheck className="h-8 w-8 flex-shrink-0 text-emerald-500" /> : <ShieldX className="h-8 w-8 flex-shrink-0 text-amber-500" />}
+                            <div>
+                                <p className="text-sm font-bold">{machine.preventiveDone ? "Sudah Preventive" : "Belum Preventive"}</p>
+                                <p className="text-xs text-muted-foreground">{machine.preventiveDone ? "Maintenance preventive telah dilakukan" : "Maintenance preventive belum dilakukan"}</p>
+                            </div>
+                        </div>
+                        {machine.preventiveDone && (
+                            <div className="mt-3 space-y-2 rounded-lg border p-3">
+                                {machine.preventiveTechnician && (
+                                    <div className="flex items-start gap-2">
+                                        <User className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
+                                        <div><p className="text-[10px] font-medium uppercase text-muted-foreground">Teknisi</p><p className="text-sm font-medium">{machine.preventiveTechnician}</p></div>
+                                    </div>
+                                )}
+                                {machine.preventiveDate && (
+                                    <div className="flex items-start gap-2">
+                                        <Calendar className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
+                                        <div><p className="text-[10px] font-medium uppercase text-muted-foreground">Tanggal</p><p className="text-sm font-medium">{formatDateID(machine.preventiveDate)}</p></div>
+                                    </div>
+                                )}
+                                {machine.preventiveNotes && (
+                                    <div className="flex items-start gap-2">
+                                        <FileText className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
+                                        <div className="min-w-0 flex-1"><p className="text-[10px] font-medium uppercase text-muted-foreground">Catatan</p><p className="text-sm leading-relaxed">{machine.preventiveNotes}</p></div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
             </main>
-
-            {/* Footer sticky */}
-            <footer className="mt-auto border-t border-zinc-200 bg-white py-4 dark:border-zinc-800 dark:bg-zinc-900">
-                <div className="mx-auto max-w-6xl px-4 text-center text-xs text-muted-foreground sm:px-6">
-                    Sistem Manajemen Aset &amp; Inspeksi Mesin — Dynamic QR Code &middot;
-                    Data tersimpan di Firebase Firestore
-                </div>
-            </footer>
-
-            {/* Modals */}
-            <MachineFormModal
-                open={formOpen}
-                onOpenChange={setFormOpen}
-                editingMachine={editingMachine}
-                onSaved={handleSaved}
-            />
-            <QRPrintDialog
-                open={qrOpen}
-                onOpenChange={setQrOpen}
-                machine={qrMachine}
-            />
-            <PreventiveLogDialog
-                open={preventiveOpen}
-                onOpenChange={setPreventiveOpen}
-                machine={preventiveMachine}
-                onUpdated={loadMachines}
-            />
-
-            {/* Loading overlay saat initial load */}
-            {loading && machines.length === 0 && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/60 backdrop-blur-sm dark:bg-zinc-950/60">
-                    <Loader2 className="h-8 w-8 animate-spin text-zinc-500" />
-                </div>
-            )}
+            <PublicFooter />
         </div>
     );
 }
 
-interface StatCardProps {
-    label: string;
-    value: number;
-    icon: React.ReactNode;
-    tone: "zinc" | "emerald" | "amber" | "red";
+function PublicHeader({ onBack }: { onBack: () => void }) {
+    return (
+        <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/90">
+            <div className="mx-auto flex max-w-md items-center gap-2 px-4 py-3">
+                <Button variant="ghost" size="sm" onClick={onBack} className="-ml-2 px-2" aria-label="Kembali">
+                    <ArrowLeft className="h-4 w-4" />
+                </Button>
+                <div className="flex items-center gap-2">
+                    <div className="h-7 w-7 overflow-hidden rounded-md">
+                        <img src="/logo.png" alt="Logo" className="h-full w-full object-contain" />
+                    </div>
+                    <div>
+                        <p className="text-sm font-semibold leading-tight">Info Mesin</p>
+                        <p className="text-[10px] text-muted-foreground">Detail Aset</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+    );
 }
 
-function StatCard({ label, value, icon, tone }: StatCardProps) {
-    const toneStyles: Record<StatCardProps["tone"], string> = {
-        zinc: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
-        emerald:
-            "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400",
-        amber: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400",
-        red: "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400",
-    };
+function PublicFooter() {
     return (
-        <Card className="overflow-hidden">
-            <CardContent className="flex items-center gap-3 p-3 sm:p-4">
-                <div
-                    className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg ${toneStyles[tone]}`}
-                >
-                    {icon}
-                </div>
-                <div className="min-w-0">
-                    <p className="text-lg font-bold leading-none text-zinc-900 dark:text-zinc-50 sm:text-xl">
-                        {value}
-                    </p>
-                    <p className="mt-1 truncate text-[11px] text-muted-foreground sm:text-xs">
-                        {label}
-                    </p>
-                </div>
-            </CardContent>
-        </Card>
+        <footer className="mt-auto border-t border-zinc-200 bg-white py-3 dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="mx-auto max-w-md px-4 text-center text-[10px] text-muted-foreground">
+                Sistem Manajemen Aset &amp; Inspeksi Mesin &middot; Dynamic QR Code
+            </div>
+        </footer>
     );
 }
