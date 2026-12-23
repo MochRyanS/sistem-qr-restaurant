@@ -12,6 +12,7 @@ import {
     ShieldX,
     User,
     Calendar,
+    History as HistoryIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,6 +37,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import type { Machine } from "@/lib/types";
 import { formatDateID } from "@/lib/serialize";
 
@@ -56,8 +58,13 @@ export function MachineList({
     onGenerateQR,
     onPreventiveLog,
 }: MachineListProps) {
+    const router = useRouter();
     const [search, setSearch] = useState("");
     const [confirmDelete, setConfirmDelete] = useState<Machine | null>(null);
+
+    const openHistory = (machine: Machine) => {
+        router.push(`/?history=${machine.id}`);
+    };
 
     const filtered = machines.filter((m) => {
         const q = search.trim().toLowerCase();
@@ -106,7 +113,7 @@ export function MachineList({
             ) : (
                 <>
                     {/* Desktop: tabel */}
-                    <div className="hidden overflow-x-auto rounded-lg border md:block">
+                    <div className="hidden overflow-hidden rounded-lg border md:block">
                         <Table>
                             <TableHeader>
                                 <TableRow className="bg-muted/50">
@@ -115,7 +122,7 @@ export function MachineList({
                                     <TableHead>Kode Aset</TableHead>
                                     <TableHead>Lokasi</TableHead>
                                     <TableHead>Status</TableHead>
-                                    <TableHead className="min-w-[160px]">Preventive</TableHead>
+                                    <TableHead>Preventive</TableHead>
                                     <TableHead className="whitespace-nowrap">Diperbarui</TableHead>
                                     <TableHead className="text-right">Aksi</TableHead>
                                 </TableRow>
@@ -154,39 +161,16 @@ export function MachineList({
                                         <TableCell>
                                             <StatusBadge status={m.status} />
                                         </TableCell>
-
-                                        {/* Kolom Preventive — status + teknisi + tanggal */}
                                         <TableCell>
-                                            <div className="space-y-1">
-                                                <div className="flex items-center gap-1.5">
-                                                    {m.preventiveDone ? (
-                                                        <ShieldCheck className="h-4 w-4 text-emerald-500" />
-                                                    ) : (
-                                                        <ShieldX className="h-4 w-4 text-amber-500" />
-                                                    )}
-                                                    <span className={`text-xs font-semibold ${m.preventiveDone ? "text-emerald-600" : "text-amber-600"}`}>
-                                                        {m.preventiveDone ? "Sudah" : "Belum"}
-                                                    </span>
-                                                </div>
-                                                {m.preventiveDone && (
-                                                    <div className="space-y-0.5">
-                                                        {m.preventiveTechnician && (
-                                                            <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                                                                <User className="h-3 w-3" />
-                                                                {m.preventiveTechnician}
-                                                            </div>
-                                                        )}
-                                                        {m.preventiveDate && (
-                                                            <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                                                                <Calendar className="h-3 w-3" />
-                                                                {formatDateID(m.preventiveDate)}
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                )}
-                                            </div>
+                                            <span className={`inline-flex items-center gap-1 text-xs font-medium ${m.preventiveDone ? "text-emerald-600" : "text-amber-600"}`}>
+                                                {m.preventiveDone ? "Sudah" : "Belum"}
+                                            </span>
+                                            {m.preventiveDone && m.preventiveTechnician && (
+                                                <span className="block text-[10px] text-muted-foreground">
+                                                    {m.preventiveTechnician}
+                                                </span>
+                                            )}
                                         </TableCell>
-
                                         <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                                             {formatDateID(m.updatedAt)}
                                         </TableCell>
@@ -200,6 +184,15 @@ export function MachineList({
                                                     className="text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
                                                 >
                                                     <ShieldCheck className="h-4 w-4" />
+                                                </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    onClick={() => openHistory(m)}
+                                                    title="Halaman Riwayat Preventive"
+                                                    className="text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30"
+                                                >
+                                                    <HistoryIcon className="h-4 w-4" />
                                                 </Button>
                                                 <Button
                                                     variant="ghost"
@@ -265,39 +258,18 @@ export function MachineList({
                                             <MapPin className="mr-1 inline h-3 w-3" />
                                             {m.location}
                                         </p>
-                                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                                        <div className="mt-2 flex items-center gap-2">
                                             <StatusBadge status={m.status} />
                                             <span className={`inline-flex items-center gap-1 text-xs font-medium ${m.preventiveDone ? "text-emerald-600" : "text-amber-600"}`}>
-                                                {m.preventiveDone ? (
-                                                    <ShieldCheck className="h-3 w-3" />
-                                                ) : (
-                                                    <ShieldX className="h-3 w-3" />
-                                                )}
-                                                {m.preventiveDone ? "Sudah Preventive" : "Belum Preventive"}
+                                                {m.preventiveDone ? "Preventive: Sudah" : "Preventive: Belum"}
                                             </span>
                                         </div>
-                                        {/* Detail preventive di mobile */}
-                                        {m.preventiveDone && (m.preventiveTechnician || m.preventiveDate) && (
-                                            <div className="mt-1.5 space-y-0.5 border-t pt-1.5">
-                                                {m.preventiveTechnician && (
-                                                    <p className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                                                        <User className="h-3 w-3" />{m.preventiveTechnician}
-                                                    </p>
-                                                )}
-                                                {m.preventiveDate && (
-                                                    <p className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                                                        <Calendar className="h-3 w-3" />{formatDateID(m.preventiveDate)}
-                                                    </p>
-                                                )}
-                                            </div>
-                                        )}
                                     </div>
                                 </div>
-                                <div className="mt-3 flex gap-2 border-t pt-3">
+                                <div className="mt-3 grid grid-cols-3 gap-2 border-t pt-3">
                                     <Button
                                         variant="outline"
                                         size="sm"
-                                        className="flex-1"
                                         onClick={() => onPreventiveLog(m)}
                                     >
                                         <ShieldCheck className="mr-1 h-4 w-4 text-emerald-600" /> Log
@@ -305,7 +277,13 @@ export function MachineList({
                                     <Button
                                         variant="outline"
                                         size="sm"
-                                        className="flex-1"
+                                        onClick={() => openHistory(m)}
+                                    >
+                                        <HistoryIcon className="mr-1 h-4 w-4 text-amber-600" /> Riwayat
+                                    </Button>
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
                                         onClick={() => onGenerateQR(m)}
                                     >
                                         <QrCode className="mr-1 h-4 w-4" /> QR
@@ -313,7 +291,6 @@ export function MachineList({
                                     <Button
                                         variant="outline"
                                         size="sm"
-                                        className="flex-1"
                                         onClick={() => onEdit(m)}
                                     >
                                         <Edit2 className="mr-1 h-4 w-4" /> Edit
@@ -324,7 +301,7 @@ export function MachineList({
                                         onClick={() => setConfirmDelete(m)}
                                         className="text-red-600"
                                     >
-                                        <Trash2 className="h-4 w-4" />
+                                        <Trash2 className="mr-1 h-4 w-4" /> Hapus
                                     </Button>
                                 </div>
                             </div>
