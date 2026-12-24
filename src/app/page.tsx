@@ -2,10 +2,11 @@
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import AdminDashboard from "@/components/admin/AdminDashboard";
+import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { PublicMachineView } from "@/components/public/PublicMachineView";
 import { LoginScreen } from "@/components/admin/LoginScreen";
 import { PreventiveHistoryPage } from "@/components/admin/PreventiveHistoryPage";
+import { AllPreventiveHistoryPage } from "@/components/admin/AllPreventiveHistoryPage";
 import { isAuthenticated } from "@/lib/auth";
 
 function AppRouter() {
@@ -28,10 +29,6 @@ function AppRouter() {
         router.push("/");
     }, [router]);
 
-    const handleLoginSuccess = useCallback(() => {
-        setAuthed(true);
-    }, []);
-
     // Public view (QR scan) — no auth needed
     if (machineId) {
         return (
@@ -53,7 +50,12 @@ function AppRouter() {
         return <LoginScreen onSuccess={() => setAuthState({ authed: true, checked: true })} />;
     }
 
-    // Halaman riwayat preventive per mesin (khusus admin, query ?history={id})
+    // Halaman riwayat preventive global semua mesin (khusus admin, ?history=semua)
+    if (historyId === "semua") {
+        return <AllPreventiveHistoryPage onBack={handleBackToAdmin} />;
+    }
+
+    // Halaman riwayat preventive per mesin (khusus admin, ?history={id})
     if (historyId) {
         return (
             <PreventiveHistoryPage machineId={historyId} onBack={handleBackToAdmin} />
@@ -76,8 +78,4 @@ export default function Home() {
             <AppRouter />
         </Suspense>
     );
-}
-
-function setAuthed(arg0: boolean) {
-    throw new Error("Function not implemented.");
 }

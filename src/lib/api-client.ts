@@ -6,8 +6,9 @@ import type {
     MachineStatus,
     ChecklistItem,
     ChecklistItemInput,
-    PreventiveInput,
     PreventiveLog,
+    PreventiveInput,
+    PreventiveLogWithMachine,
 } from "@/lib/types";
 
 async function handle<T>(res: Response): Promise<T> {
@@ -153,4 +154,11 @@ export async function addPreventiveLog(machineId: string, input: PreventiveInput
     });
     const data = await handle<{ log: PreventiveLog }>(res);
     return data.log;
+}
+
+/** Ambil riwayat preventive SEMUA mesin (halaman riwayat global admin) */
+export async function fetchAllPreventiveLogs(): Promise<PreventiveLogWithMachine[]> {
+    const res = await fetch("/api/preventive-logs", { cache: "no-store" });
+    const data = await handle<{ logs: PreventiveLogWithMachine[] }>(res);
+    return data.logs;
 }

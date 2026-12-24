@@ -95,6 +95,19 @@ export interface PreventiveInput {
     notes: string;
 }
 
+/** Log preventive + info mesin (untuk halaman riwayat global) */
+export interface PreventiveLogWithMachine extends PreventiveLog {
+    machineName: string;
+    machineCode: string;
+    machineLocation: string;
+}
+
+export interface PreventiveLogWithMachine extends PreventiveLog {
+    machineName: string;
+    machineCode: string;
+    machineLocation: string;
+}
+
 export function slugifyKey(label: string): string {
     return label
         .toLowerCase()

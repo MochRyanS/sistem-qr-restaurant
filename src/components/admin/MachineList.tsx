@@ -12,7 +12,6 @@ import {
     ShieldX,
     User,
     Calendar,
-    History as HistoryIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,7 +36,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import type { Machine } from "@/lib/types";
 import { formatDateID } from "@/lib/serialize";
 
@@ -58,13 +56,8 @@ export function MachineList({
     onGenerateQR,
     onPreventiveLog,
 }: MachineListProps) {
-    const router = useRouter();
     const [search, setSearch] = useState("");
     const [confirmDelete, setConfirmDelete] = useState<Machine | null>(null);
-
-    const openHistory = (machine: Machine) => {
-        router.push(`/?history=${machine.id}`);
-    };
 
     const filtered = machines.filter((m) => {
         const q = search.trim().toLowerCase();
@@ -188,15 +181,6 @@ export function MachineList({
                                                 <Button
                                                     variant="ghost"
                                                     size="sm"
-                                                    onClick={() => openHistory(m)}
-                                                    title="Halaman Riwayat Preventive"
-                                                    className="text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30"
-                                                >
-                                                    <HistoryIcon className="h-4 w-4" />
-                                                </Button>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
                                                     onClick={() => onGenerateQR(m)}
                                                     title="Generate & Cetak QR"
                                                 >
@@ -266,10 +250,11 @@ export function MachineList({
                                         </div>
                                     </div>
                                 </div>
-                                <div className="mt-3 grid grid-cols-3 gap-2 border-t pt-3">
+                                <div className="mt-3 flex gap-2 border-t pt-3">
                                     <Button
                                         variant="outline"
                                         size="sm"
+                                        className="flex-1"
                                         onClick={() => onPreventiveLog(m)}
                                     >
                                         <ShieldCheck className="mr-1 h-4 w-4 text-emerald-600" /> Log
@@ -277,13 +262,7 @@ export function MachineList({
                                     <Button
                                         variant="outline"
                                         size="sm"
-                                        onClick={() => openHistory(m)}
-                                    >
-                                        <HistoryIcon className="mr-1 h-4 w-4 text-amber-600" /> Riwayat
-                                    </Button>
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
+                                        className="flex-1"
                                         onClick={() => onGenerateQR(m)}
                                     >
                                         <QrCode className="mr-1 h-4 w-4" /> QR
@@ -291,6 +270,7 @@ export function MachineList({
                                     <Button
                                         variant="outline"
                                         size="sm"
+                                        className="flex-1"
                                         onClick={() => onEdit(m)}
                                     >
                                         <Edit2 className="mr-1 h-4 w-4" /> Edit
@@ -301,7 +281,7 @@ export function MachineList({
                                         onClick={() => setConfirmDelete(m)}
                                         className="text-red-600"
                                     >
-                                        <Trash2 className="mr-1 h-4 w-4" /> Hapus
+                                        <Trash2 className="h-4 w-4" />
                                     </Button>
                                 </div>
                             </div>
